@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Formatter — testscript.info</title>
+  <meta name="description" content="Formattatore JSON online: validazione, beautify, minify, tree view e diff. Strumento developer nel browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JSON Formatter — testscript.info">
+  <meta property="og:description" content="Formattatore JSON online: validazione, beautify, minify, tree view.">
+  <meta property="og:url" content="https://testscript.info/demo/json/">
+  <meta property="og:image" content="https://testscript.info/img/cover-image_1080.jpg">
+  <link rel="canonical" href="https://testscript.info/demo/json/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JSON Formatter — testscript.info">
+  <meta name="twitter:description" content="Formattatore JSON online: validazione, beautify, minify, tree view.">
+  <meta name="twitter:image" content="https://testscript.info/img/cover-image_1080.jpg">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"JSON Formatter","description":"Formattatore e validatore JSON online con beautify, minify e tree view.","url":"https://testscript.info/demo/json/","programmingLanguage":"JSON","author":{"@type":"Person","name":"Antonio Trapasso"}}
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/social.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0f172a;--surface:#1e293b;--border:rgba(255,255,255,.08);--text:#e2e8f0;--muted:#94a3b8;--accent:#f59e0b;--str:#22c55e;--num:#60a5fa;--bool:#f472b6;--null:#94a3b8;--key:#c084fc}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--str:#16a34a;--num:#2563eb;--bool:#db2777;--null:#64748b;--key:#7c3aed}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .topbar a{color:var(--muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:.4rem;transition:color .2s}
+    .topbar a:hover{color:var(--accent)}
+    .brand{font-weight:700;font-size:1.1rem;color:var(--text)}.brand span{color:var(--accent)}
+    .controls{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+    .btn{padding:.45rem .8rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+    .btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn.active{border-color:var(--accent);color:var(--accent);background:rgba(245,158,11,.1)}
+    .main{flex:1;display:grid;grid-template-columns:1fr;gap:0}
+    @media(min-width:768px){.main{grid-template-columns:1fr 1fr}}
+    .panel{display:flex;flex-direction:column;min-height:300px}
+    .panel-header{padding:.6rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:.5rem;justify-content:space-between}
+    .panel-header .dot{width:8px;height:8px;border-radius:50%}
+    .panel-header .left{display:flex;align-items:center;gap:.5rem}
+    textarea{flex:1;background:var(--bg);color:var(--text);border:none;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.85rem;resize:none;outline:none;border-right:1px solid var(--border)}
+    #output{flex:1;padding:1rem;overflow:auto;font-family:'JetBrains Mono',monospace;font-size:.85rem;background:var(--bg)}
+    .json-key{color:var(--key)}.json-str{color:var(--str)}.json-num{color:var(--num)}.json-bool{color:var(--bool)}.json-null{color:var(--null)}
+    .valid{color:#22c55e}.invalid{color:#ef4444}
+    .tree-node{padding-left:1.2rem}
+    .tree-toggle{cursor:pointer;user-select:none;display:inline;color:var(--muted)}
+    .tree-toggle:hover{color:var(--accent)}
+    .tree-collapsed .tree-children{display:none}
+    .tree-bracket{color:var(--muted)}
+    .stats-bar{padding:.4rem 1rem;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border);display:flex;gap:1rem;justify-content:space-between}
+    .theme-toggle{background:transparent;border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .theme-toggle:hover{border-color:var(--accent);color:var(--text)}
+    .tabs{display:flex;gap:0;border-bottom:1px solid var(--border)}
+    .tab{padding:.5rem 1rem;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:.8rem;font-weight:600;border-bottom:2px solid transparent;transition:all .2s}
+    .tab:hover{color:var(--text)}
+    .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:1rem">
+      <a href="../" class="brand">ts<span>.</span> <small style="font-weight:400;color:var(--muted)">/ json</small></a>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="beautify()"><i class="bi bi-code-slash"></i> Beautify</button>
+      <button class="btn" onclick="minify()"><i class="bi bi-arrows-collapse"></i> Minify</button>
+      <button class="btn" onclick="copyResult()"><i class="bi bi-clipboard"></i> Copia</button>
+      <button class="btn" onclick="loadSample()"><i class="bi bi-file-earmark-code"></i> Esempio</button>
+      <button class="theme-toggle" onclick="toggleTheme()"><i class="bi bi-sun-fill" id="themeIcon"></i></button>
+      <a href="../"><i class="bi bi-arrow-left"></i> Demo Hub</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="left"><div class="dot" style="background:#f59e0b"></div> input.json</div>
+        <span id="validBadge"></span>
+      </div>
+      <textarea id="input" spellcheck="false" placeholder="Incolla o scrivi il tuo JSON qui…">{
+  "nome": "Antonio Trapasso",
+  "ruolo": "Full-Stack Developer",
+  "skills": ["React", "TypeScript", "PHP", "Python", "SQL"],
+  "esperienza": {
+    "anni": 5,
+    "progetti": 42,
+    "freelance": true
+  },
+  "contatti": {
+    "sito": "https://testscript.info",
+    "email": "info@testscript.info",
+    "social": {
+      "github": "jappalla",
+      "linkedin": "antoniotrapasso"
+    }
+  },
+  "certificazioni": [
+    {"nome": "AWS Cloud Practitioner", "anno": 2024, "attiva": true},
+    {"nome": "React Advanced", "anno": 2023, "attiva": true}
+  ],
+  "lingue": ["Italiano", "Inglese", "Spagnolo", "Francese"],
+  "disponibile": true,
+  "ultimo_aggiornamento": null
+}</textarea>
+    </div>
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" data-view="formatted" onclick="switchView('formatted')">Formatted</button>
+        <button class="tab" data-view="tree" onclick="switchView('tree')">Tree View</button>
+      </div>
+      <div id="output"></div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <span id="stats"></span>
+    <span id="sizeInfo"></span>
+  </div>
+
+  <div class="social-share" id="socialShare">
+    <a href="#" class="share-fb" title="Facebook" onclick="shareOn('facebook')"><i class="bi bi-facebook"></i></a>
+    <a href="#" class="share-x" title="X" onclick="shareOn('x')"><i class="bi bi-twitter-x"></i></a>
+    <a href="#" class="share-li" title="LinkedIn" onclick="shareOn('linkedin')"><i class="bi bi-linkedin"></i></a>
+    <a href="#" class="share-wa" title="WhatsApp" onclick="shareOn('whatsapp')"><i class="bi bi-whatsapp"></i></a>
+    <a href="#" class="share-tg" title="Telegram" onclick="shareOn('telegram')"><i class="bi bi-telegram"></i></a>
+  </div>
+
+  <script src="../shared/social.js"></script>
+  <script>
+    const input = document.getElementById('input');
+    const output = document.getElementById('output');
+    let currentView = 'formatted';
+    let lastParsed = null;
+
+    function parse() {
+      const raw = input.value.trim();
+      const badge = document.getElementById('validBadge');
+      const stats = document.getElementById('stats');
+      const size = document.getElementById('sizeInfo');
+      if (!raw) { output.innerHTML = ''; badge.innerHTML = ''; stats.textContent = ''; size.textContent = ''; return; }
+      try {
+        lastParsed = JSON.parse(raw);
+        badge.innerHTML = '<span class="valid"><i class="bi bi-check-circle-fill"></i> Valid</span>';
+        const count = countNodes(lastParsed);
+        stats.textContent = `${count.keys} chiavi • ${count.values} valori • profondità ${count.depth}`;
+        size.textContent = `${raw.length} bytes → ${JSON.stringify(lastParsed).length} min`;
+        renderView();
+      } catch(e) {
+        badge.innerHTML = `<span class="invalid"><i class="bi bi-exclamation-triangle-fill"></i> ${e.message}</span>`;
+        output.innerHTML = `<div style="color:#ef4444;padding:1rem">${e.message}</div>`;
+        lastParsed = null;
+      }
+    }
+
+    function countNodes(obj, depth=0) {
+      let keys=0, values=0;
+      if (obj && typeof obj === 'object') {
+        if (Array.isArray(obj)) { values += obj.length; for (const v of obj) { const c=countNodes(v,depth+1); keys+=c.keys; values+=c.values; depth=Math.max(depth,c.depth); } }
+        else { for (const [k,v] of Object.entries(obj)) { keys++; const c=countNodes(v,depth+1); keys+=c.keys; values+=c.values; depth=Math.max(depth,c.depth); } }
+      } else { values++; }
+      return {keys, values, depth};
+    }
+
+    function renderView() {
+      if (!lastParsed) return;
+      if (currentView === 'formatted') renderFormatted();
+      else renderTree();
+    }
+
+    function syntaxHighlight(json) {
+      if (typeof json !== 'string') json = JSON.stringify(json, null, 2);
+      return json.replace(/("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|\bnull\b)/g, m => {
+        let cls = 'json-num';
+        if (/^"/.test(m)) { cls = /:$/.test(m) ? 'json-key' : 'json-str'; }
+        else if (/true|false/.test(m)) cls = 'json-bool';
+        else if (/null/.test(m)) cls = 'json-null';
+        return `<span class="${cls}">${m}</span>`;
+      });
+    }
+
+    function renderFormatted() {
+      output.innerHTML = '<pre style="margin:0;white-space:pre-wrap">' + syntaxHighlight(JSON.stringify(lastParsed,null,2)) + '</pre>';
+    }
+
+    function renderTree() {
+      output.innerHTML = buildTree(lastParsed, '');
+    }
+
+    function buildTree(obj, prefix) {
+      if (obj === null) return `<span class="json-null">null</span>`;
+      if (typeof obj !== 'object') {
+        if (typeof obj === 'string') return `<span class="json-str">"${escHtml(obj)}"</span>`;
+        if (typeof obj === 'boolean') return `<span class="json-bool">${obj}</span>`;
+        return `<span class="json-num">${obj}</span>`;
+      }
+      const isArr = Array.isArray(obj);
+      const entries = isArr ? obj.map((v,i) => [i,v]) : Object.entries(obj);
+      if (entries.length === 0) return isArr ? '<span class="tree-bracket">[]</span>' : '<span class="tree-bracket">{}</span>';
+      let html = `<span class="tree-toggle" onclick="this.parentElement.classList.toggle('tree-collapsed')">▼</span> <span class="tree-bracket">${isArr?'[':'{'}</span> <span style="color:var(--muted);font-size:.75em">${entries.length} items</span><div class="tree-children">`;
+      entries.forEach(([k,v]) => {
+        html += `<div class="tree-node">${isArr?`<span class="json-num">${k}</span>`:`<span class="json-key">"${escHtml(String(k))}"</span>`}: ${buildTree(v, prefix+'  ')}</div>`;
+      });
+      html += `</div><span class="tree-bracket">${isArr?']':'}'}</span>`;
+      return `<div class="tree-node">${html}</div>`;
+    }
+
+    function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+      renderView();
+    }
+
+    function beautify() { try { const o = JSON.parse(input.value); input.value = JSON.stringify(o,null,2); parse(); } catch{} }
+    function minify() { try { const o = JSON.parse(input.value); input.value = JSON.stringify(o); parse(); } catch{} }
+    function copyResult() {
+      const text = lastParsed ? JSON.stringify(lastParsed,null,2) : input.value;
+      navigator.clipboard.writeText(text).then(() => {
+        const b = document.querySelector('[onclick="copyResult()"]');
+        b.innerHTML = '<i class="bi bi-check2"></i> Copiato!';
+        setTimeout(() => b.innerHTML = '<i class="bi bi-clipboard"></i> Copia', 2000);
+      });
+    }
+    function loadSample() {
+      input.value = JSON.stringify({
+        "api_version":"2.0","status":"success","data":{"users":[{"id":1,"name":"Mario Rossi","email":"mario@example.com","roles":["admin","editor"],"active":true,"metadata":{"last_login":"2025-01-15T10:30:00Z","login_count":42}},{"id":2,"name":"Laura Bianchi","email":"laura@example.com","roles":["viewer"],"active":true,"metadata":{"last_login":"2025-01-14T08:15:00Z","login_count":18}},{"id":3,"name":"Giovanni Verdi","email":"giovanni@example.com","roles":["editor"],"active":false,"metadata":{"last_login":null,"login_count":0}}],"pagination":{"page":1,"per_page":10,"total":3,"has_more":false}}
+      },null,2);
+      parse();
+    }
+
+    input.addEventListener('input', parse);
+    parse();
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+      localStorage.setItem('demo_theme', next);
+    }
+    (() => { const s = localStorage.getItem('demo_theme'); if (s) { document.documentElement.setAttribute('data-theme', s); document.getElementById('themeIcon').className = s === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill'; }})();
+  </script>
+</body>
+</html>
